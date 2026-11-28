@@ -18,7 +18,13 @@
   if (window.innerWidth < 320) return;
 
   const live2d_path = '/live2d/';
-  const VER = '20261129'; // 改资源时同步改版本号, 避免浏览器用旧缓存
+  const VER = '20261129c'; // 改资源时同步改版本号, 避免浏览器用旧缓存
+
+  // 模型选择:
+  //   true  = Project SEKAI 版初音(Cubism 3, 运行时从第三方资源站加载, 本仓库不存素材)
+  //           模型地址在 waifu-tips.json 的 models 字段里配置
+  //   false = 仓库内自托管的 2018 版初音(Cubism 2, 离线可用)
+  const USE_PJSK_MODEL = true;
 
   function loadExternalResource(url, type) {
     return new Promise((resolve, reject) => {
@@ -66,13 +72,15 @@
     }
 
     window.initWidget({
-      waifuPath: live2d_path + 'waifu-tips.json',
-      cdnPath: live2d_path,
+      // 模型清单在 waifu-tips.json 的 models 字段里(库的设计如此, initWidget 的 models 会被忽略)
+      waifuPath: live2d_path + 'waifu-tips.json?v=' + VER,
       cubism2Path: live2d_path + 'live2d.min.js',
-      modelId: 0,
-      tools: ['hitokoto', 'photo', 'info', 'quit'],
+      cubism5Path: live2d_path + 'core/live2dcubismcore.min.js',
+      tools: ['photo', 'info', 'quit'],
       logLevel: 'warn',
-      drag: true
+      drag: true,
+      // 旧版自托管模型用目录模式; PJSK 模型由 waifu-tips.json 指定, 这里不再传 cdnPath
+      ...(USE_PJSK_MODEL ? {} : { cdnPath: live2d_path, modelId: 0 })
     });
   })();
 })();

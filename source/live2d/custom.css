@@ -21,6 +21,9 @@
 #live2d {
   width: 240px;
   height: 240px;
+  /* PJSK 立绘在画布中偏瘦, 视觉上放大一点(只影响渲染, 不改变占位) */
+  transform: scale(1.18);
+  transform-origin: 0% 100%;
 }
 
 #waifu-tips {
@@ -61,6 +64,8 @@
   #live2d {
     width: 150px;
     height: 150px;
+    transform: scale(1.12);
+    transform-origin: 0% 100%;
   }
 
   #waifu-tips {
