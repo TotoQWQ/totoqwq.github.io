@@ -2,6 +2,12 @@
 # 仅覆盖需要定制的项,其余沿用 themes/anzhiyu/_config.yml 默认值
 # 文档: https://hexo.anheyu.com/
 
+# 评论系统:不需要评论功能,保持 use 为空(默认关闭)
+comments:
+  use:
+  count: false
+  card_post_count: false
+
 # 导航栏菜单
 menu:
   文章:
