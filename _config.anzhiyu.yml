@@ -77,7 +77,8 @@ CDN:
     meting_api: https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r
 
 # Live2D 初音看板娘:静态资源托管在 /live2d/,关闭后左下角出现唤起按钮
+# ?v= 版本号用于破除浏览器缓存, 更新 /live2d/ 下文件后请同步改这里和 autoload.js 里的 VER
 inject:
   bottom:
-    - '<script src="/live2d/autoload.js" defer></script>'
+    - '<script src="/live2d/autoload.js?v=20261129" defer></script>'
 

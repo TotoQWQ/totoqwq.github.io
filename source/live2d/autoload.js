@@ -18,6 +18,7 @@
   if (window.innerWidth < 320) return;
 
   const live2d_path = '/live2d/';
+  const VER = '20261129'; // 改资源时同步改版本号, 避免浏览器用旧缓存
 
   function loadExternalResource(url, type) {
     return new Promise((resolve, reject) => {
@@ -50,9 +51,9 @@
 
     try {
       await Promise.all([
-        loadExternalResource(live2d_path + 'waifu.css', 'css'),
-        loadExternalResource(live2d_path + 'custom.css', 'css'),
-        loadExternalResource(live2d_path + 'waifu-tips.js', 'js')
+        loadExternalResource(live2d_path + 'waifu.css?v=' + VER, 'css'),
+        loadExternalResource(live2d_path + 'custom.css?v=' + VER, 'css'),
+        loadExternalResource(live2d_path + 'waifu-tips.js?v=' + VER, 'js')
       ]);
     } catch (e) {
       console.warn('[live2d] 资源加载失败:', e);
