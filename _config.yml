@@ -114,6 +114,7 @@ bangumi:
   show: 2
   lazyload: true
   pagination: false
+  progressBar: false
   extraOrder: 1
   extra_options:
     top_img: false
