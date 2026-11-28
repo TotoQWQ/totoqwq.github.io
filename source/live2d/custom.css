@@ -1,0 +1,54 @@
+/* Live2D 初音 - 本站位置与层级覆盖
+ * 主题左下角有音乐胶囊 (#nav-music: fixed; bottom:20px; left:20px; 高 41px)
+ * 看板娘底部抬到 92px, 与音乐胶囊留出安全间距, 互不遮挡
+ */
+
+#waifu {
+  left: 0;
+  bottom: 92px;
+  z-index: 90;
+}
+
+#waifu.waifu-active {
+  bottom: 92px;
+}
+
+#waifu.waifu-hidden {
+  display: none;
+}
+
+/* 画布略缩, 减少对正文的遮挡 */
+#live2d {
+  width: 240px;
+  height: 240px;
+}
+
+#waifu-tips {
+  margin: -24px 10px;
+  width: 210px;
+  min-height: 56px;
+  font-size: 13px;
+  line-height: 22px;
+}
+
+/* 唤起按钮(关闭后出现)放在音乐胶囊上方, 不压住播放条 */
+#waifu-toggle {
+  bottom: 136px;
+  z-index: 91;
+}
+
+/* 默认多露出一些, 更容易发现; 悬停时再滑出 */
+#waifu-toggle.waifu-toggle-active {
+  margin-left: -30px;
+}
+
+#waifu-toggle.waifu-toggle-active:hover {
+  margin-left: -6px;
+}
+
+@media screen and (max-width: 768px) {
+  #waifu,
+  #waifu-toggle {
+    display: none !important;
+  }
+}
