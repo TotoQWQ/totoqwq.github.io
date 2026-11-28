@@ -30,6 +30,8 @@ menu:
   友链:
     友人帐: /link/ || anzhiyu-icon-link
     留言板: /message/ || anzhiyu-icon-envelope
+  我的:
+    追番页: /bangumis/ || anzhiyu-icon-bilibili
   关于:
     关于本人: /about/ || anzhiyu-icon-paper-plane
     随便逛逛: javascript:toRandomPost() || anzhiyu-icon-shoe-prints1

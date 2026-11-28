@@ -102,3 +102,18 @@ theme: anzhiyu
 ## Docs: https://hexo.io/docs/one-command-deployment
 deploy:
   type: ''
+
+# 追番插件
+# https://github.com/HCLonely/hexo-bilibili-bangumi
+bangumi:
+  enable: true
+  source: bili
+  path: bangumis/index.html
+  title: '追番列表'
+  quote: '生命不息,追番不止!'
+  show: 2
+  lazyload: true
+  pagination: false
+  extraOrder: 1
+  extra_options:
+    top_img: false
