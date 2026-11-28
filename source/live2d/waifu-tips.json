@@ -557,7 +557,7 @@
 		{
 			"name": "Project SEKAI / Hatsune Miku",
 			"paths": [
-				"https://storage.sekai.best/sekai-live2d-assets/live2d/model/v1/main/21_miku/21miku_normal/21miku_normal_3.0_f_t02.model3.json"
+				"https://fastly.jsdelivr.net/gh/wasd09090030/live2Dpet_Miku@main/Model/21miku_normal_3.0_f_t03/21miku_normal_3.0_f_t03.model3.json"
 			],
 			"message": "初音ミク from Project SEKAI"
 		}

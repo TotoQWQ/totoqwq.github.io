@@ -18,7 +18,7 @@
   if (window.innerWidth < 320) return;
 
   const live2d_path = '/live2d/';
-  const VER = '20261129d'; // 改资源时同步改版本号, 避免浏览器用旧缓存
+  const VER = '20261129f'; // 改资源时同步改版本号, 避免浏览器用旧缓存
 
   // 模型选择:
   //   true  = Project SEKAI 版初音(Cubism 3, 运行时从第三方资源站加载, 本仓库不存素材)
@@ -71,21 +71,50 @@
       return;
     }
 
-    // 模型资源站 storage.sekai.best 偶发跨域失败, 且库会把失败结果缓存成 null;
-    // 这里只对该域的请求做最多 3 次重试, 并显式省略凭据, 提升成功率
+    // PJSK 模型的动作组命名是 w-xxx 之类, SDK 只认 Idle / TapBody;
+    // 拉模型配置时注入: Idle -> 摇摆动作, TapBody -> 点头动作, 让她会动、点她会回应
+    // 注: 该 SDK 不缓存动作文件, 待机循环会反复请求, 这里顺带做内存缓存
+    const MODEL_JSON_HINT = 'live2Dpet_Miku';
     const originalFetch = window.fetch.bind(window);
+    const motionCache = new Map();
+
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
-      if (url.indexOf('storage.sekai.best') === -1) return originalFetch(input, init);
-      const opts = Object.assign({ mode: 'cors', credentials: 'omit' }, init || {});
-      let attempt = 0;
-      const run = () =>
-        originalFetch(input, opts).catch(err => {
-          attempt += 1;
-          if (attempt >= 3) throw err;
-          return new Promise(r => setTimeout(r, 300 * attempt)).then(run);
+
+      // 动作文件: 每个 URL 只真正下载一次
+      if (url.indexOf('jsdelivr') !== -1 && url.indexOf('.motion3.json') !== -1) {
+        if (!motionCache.has(url)) {
+          motionCache.set(
+            url,
+            originalFetch(input, init).then(res =>
+              res.ok ? res.text() : Promise.reject(new Error('motion ' + res.status))
+            )
+          );
+        }
+        return motionCache.get(url).then(
+          txt => new Response(txt, { status: 200, headers: { 'Content-Type': 'application/json' } })
+        );
+      }
+
+      if (url.indexOf(MODEL_JSON_HINT) === -1 || url.indexOf('.model3.json') === -1) {
+        return originalFetch(input, init);
+      }
+      return originalFetch(input, init)
+        .then(res => (res.ok ? res.json() : Promise.reject(new Error('model json ' + res.status))))
+        .then(json => {
+          const f = (json && json.FileReferences) || {};
+          const all = f.Motions || {};
+          const groups = Object.keys(all);
+          const idleKey = ['w-special15-yurayura', 'w-cool06-nod'].find(k => all[k]) || groups[0];
+          const tapKey = ['w-cool06-nod', 'w-cool01-nod', 'w-adult01-nod'].find(k => all[k]);
+          // 原本有 400+ 个动作组, SDK 会把它们全部预加载;
+          // 这里只保留待机 + 点击两种, 大幅减少请求
+          const trimmed = {};
+          if (idleKey) trimmed.Idle = all[idleKey];
+          if (tapKey) trimmed.TapBody = all[tapKey];
+          f.Motions = trimmed;
+          return new Response(JSON.stringify(json), { status: 200, headers: { 'Content-Type': 'application/json' } });
         });
-      return run();
     };
 
     window.initWidget({

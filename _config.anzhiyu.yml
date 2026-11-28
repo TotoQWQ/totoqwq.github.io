@@ -80,5 +80,5 @@ CDN:
 # ?v= 版本号用于破除浏览器缓存, 更新 /live2d/ 下文件后请同步改这里和 autoload.js 里的 VER
 inject:
   bottom:
-    - '<script src="/live2d/autoload.js?v=20261129d" defer></script>'
+    - '<script src="/live2d/autoload.js?v=20261129f" defer></script>'
 
