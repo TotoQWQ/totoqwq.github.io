@@ -1,0 +1,21 @@
+# Anzhiyu 主题站点级覆盖配置
+# 仅覆盖需要定制的项,其余沿用 themes/anzhiyu/_config.yml 默认值
+# 文档: https://hexo.anheyu.com/
+
+# 导航栏菜单
+menu:
+  文章:
+    隧道: /archives/ || anzhiyu-icon-box-archive
+    分类: /categories/ || anzhiyu-icon-shapes
+    标签: /tags/ || anzhiyu-icon-tags
+  友链:
+    友人帐: /link/ || anzhiyu-icon-link
+    留言板: /message/ || anzhiyu-icon-envelope
+  关于:
+    关于本人: /about/ || anzhiyu-icon-paper-plane
+    随便逛逛: javascript:toRandomPost() || anzhiyu-icon-shoe-prints1
+
+# 友链页顶部横幅(需要 source/_data/link.json 有数据)
+linkPageTop:
+  enable: true
+  title: 欢迎交换友链
