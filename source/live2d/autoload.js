@@ -18,7 +18,7 @@
   if (window.innerWidth < 320) return;
 
   const live2d_path = '/live2d/';
-  const VER = '20261129c'; // 改资源时同步改版本号, 避免浏览器用旧缓存
+  const VER = '20261129d'; // 改资源时同步改版本号, 避免浏览器用旧缓存
 
   // 模型选择:
   //   true  = Project SEKAI 版初音(Cubism 3, 运行时从第三方资源站加载, 本仓库不存素材)
@@ -70,6 +70,23 @@
       console.warn('[live2d] initWidget 未就绪');
       return;
     }
+
+    // 模型资源站 storage.sekai.best 偶发跨域失败, 且库会把失败结果缓存成 null;
+    // 这里只对该域的请求做最多 3 次重试, 并显式省略凭据, 提升成功率
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (url.indexOf('storage.sekai.best') === -1) return originalFetch(input, init);
+      const opts = Object.assign({ mode: 'cors', credentials: 'omit' }, init || {});
+      let attempt = 0;
+      const run = () =>
+        originalFetch(input, opts).catch(err => {
+          attempt += 1;
+          if (attempt >= 3) throw err;
+          return new Promise(r => setTimeout(r, 300 * attempt)).then(run);
+        });
+      return run();
+    };
 
     window.initWidget({
       // 模型清单在 waifu-tips.json 的 models 字段里(库的设计如此, initWidget 的 models 会被忽略)
