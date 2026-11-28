@@ -2,11 +2,24 @@
 # 仅覆盖需要定制的项,其余沿用 themes/anzhiyu/_config.yml 默认值
 # 文档: https://hexo.anheyu.com/
 
-# 评论系统:不需要评论功能,保持 use 为空(默认关闭)
+# 评论系统:giscus,评论数据存放于本仓库的 GitHub Discussions,无需任何服务器
 comments:
-  use:
+  use: [Giscus]
   count: false
   card_post_count: false
+
+giscus:
+  repo: TotoQWQ/TotoQWQ.github.io
+  repo_id: R_kgDOKsDFBA
+  category_id: DIC_kwDOKsDFBM4DMLba
+  theme:
+    light: light
+    dark: dark
+  option:
+    data-lang: zh-CN
+    data-mapping: pathname
+    data-category: Announcements
+    data-input-position: bottom
 
 # 导航栏菜单
 menu:
