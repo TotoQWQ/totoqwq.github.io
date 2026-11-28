@@ -32,6 +32,7 @@ menu:
     留言板: /message/ || anzhiyu-icon-envelope
   我的:
     追番页: /bangumis/ || anzhiyu-icon-bilibili
+    相册集: /album/ || anzhiyu-icon-images
   关于:
     关于本人: /about/ || anzhiyu-icon-paper-plane
     随便逛逛: javascript:toRandomPost() || anzhiyu-icon-shoe-prints1

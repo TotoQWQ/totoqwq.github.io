@@ -1,0 +1,72 @@
+[
+  {
+    "path_name": "/album/yuandan/",
+    "cover": "/images/yuandan/cover.jpeg",
+    "class_name": "2025 元旦合唱盛典",
+    "description": "美育润校园 班班把歌唱——鳌江四中西塘校区\"芳华绽放\"元旦合唱",
+    "type": 2,
+    "rowHeight": 220,
+    "limit": 12,
+    "lazyload": true,
+    "album_list": [
+      {
+        "content": "开场与节目单",
+        "image": [
+          "/images/yuandan/01.webp",
+          "/images/yuandan/02.jpeg",
+          "/images/yuandan/03.jpeg",
+          "/images/yuandan/04.jpeg"
+        ],
+        "address": "浙江温州"
+      },
+      {
+        "content": "八年一班《我相信》",
+        "image": [
+          "/images/yuandan/05.jpeg",
+          "/images/yuandan/06.jpeg",
+          "/images/yuandan/07.jpeg",
+          "/images/yuandan/08.jpeg"
+        ],
+        "address": "浙江温州"
+      },
+      {
+        "content": "八年二班《中国少年说》",
+        "image": [
+          "/images/yuandan/09.webp"
+        ],
+        "address": "浙江温州"
+      },
+      {
+        "content": "其他班级风采",
+        "image": [
+          "/images/yuandan/10.jpeg",
+          "/images/yuandan/11.jpeg",
+          "/images/yuandan/12.jpeg",
+          "/images/yuandan/13.jpeg",
+          "/images/yuandan/14.jpeg",
+          "/images/yuandan/15.jpeg",
+          "/images/yuandan/16.jpeg",
+          "/images/yuandan/17.jpeg"
+        ],
+        "address": "浙江温州"
+      },
+      {
+        "content": "场外师生反应",
+        "image": [
+          "/images/yuandan/18.jpeg",
+          "/images/yuandan/19.jpeg",
+          "/images/yuandan/20.jpeg",
+          "/images/yuandan/21.jpeg",
+          "/images/yuandan/22.jpeg",
+          "/images/yuandan/23.jpeg",
+          "/images/yuandan/24.jpeg",
+          "/images/yuandan/25.jpeg",
+          "/images/yuandan/26.jpeg",
+          "/images/yuandan/27.jpeg",
+          "/images/yuandan/28.jpeg"
+        ],
+        "address": "浙江温州"
+      }
+    ]
+  }
+]
