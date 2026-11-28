@@ -19,11 +19,16 @@
    文件头注明: "This file corresponds to the 'Redistributable Code' in the agreement."
    License: https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html
 
-4) 当前使用的模型: Project SEKAI 版初音未来 (Cubism 3)
-   格式: .model3.json / .moc3 / physics3.json / 2048 贴图
-   **模型文件不存储在本仓库**, 运行时从第三方资源站热链加载:
-       https://storage.sekai.best/sekai-live2d-assets/live2d/model/...
+4) 当前使用的模型: Project SEKAI 版初音未来 校服款 (Cubism 3)
+   模型名: 21miku_normal_3.0_f_t03 (含 412 个游戏动作组)
+   **模型文件不存储在本仓库**, 运行时通过 jsDelivr 加载第三方仓库:
+       https://fastly.jsdelivr.net/gh/wasd09090030/live2Dpet_Miku@main/Model/...
+   上游仓库: https://github.com/wasd09090030/live2Dpet_Miku
    配置位置: waifu-tips.json 的 models[0].paths
+   运行时改造(在 autoload.js 里):
+     - 注入 Idle / TapBody 两个 SDK 认识的动作组(源动作 w-special15-yurayura / w-cool06-nod)
+     - 精简掉其余 400+ 动作组, 避免 SDK 全量预加载
+     - 对动作文件做内存缓存(SDK 不缓存, 待机循环会反复请求)
    素材版权: © SEGA / © Colorful Palette Inc. / © Crypton Future Media, INC.
    说明: 该模型为游戏内资源, 本站不参与分发, 仅作个人非商业展示;
          如版权方要求, 可改回第 5 节的本地开源模型或直接关闭看板娘
