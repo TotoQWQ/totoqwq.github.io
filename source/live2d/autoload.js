@@ -13,8 +13,9 @@
   if (window.__totoLive2D) return;
   window.__totoLive2D = true;
 
-  // 手机端(窄屏)跳过, 避免遮挡正文; 用视口宽度判断, 比 screen.width 更可靠
-  if (window.innerWidth < 768) return;
+  // 手机端也显示, 但通过 CSS 缩到更小尺寸(见 custom.css 的移动端规则)
+  // 只对极窄屏(如折叠屏内屏分栏)兜底跳过
+  if (window.innerWidth < 320) return;
 
   const live2d_path = '/live2d/';
 
