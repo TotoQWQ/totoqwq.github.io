@@ -61,3 +61,8 @@ preloader:
 # 文章版权信息中的地点
 post_copyright:
   location: 温州
+
+# Meting API(音乐播放器数据源):默认 i-meto 的音频已 404,换 injahow 公共实例
+CDN:
+  option:
+    meting_api: https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r
