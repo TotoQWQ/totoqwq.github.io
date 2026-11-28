@@ -10,6 +10,8 @@ tags:
 cover: /images/yuandan/cover.jpeg
 ---
 
+> 📍 地点:浙江温州 · 鳌江四中西塘校区操场
+
 **随着音乐,鳌江四中西塘校区2025元旦大合唱 正式开始!**
 
 ![开场](/images/yuandan/01.webp)

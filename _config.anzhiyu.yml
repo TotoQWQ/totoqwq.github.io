@@ -54,3 +54,7 @@ avatar:
 
 preloader:
   avatar: /images/avatar.jpeg
+
+# 文章版权信息中的地点
+post_copyright:
+  location: 温州
