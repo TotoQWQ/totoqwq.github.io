@@ -63,6 +63,14 @@ preloader:
 post_copyright:
   location: 温州
 
+# 站点图标(用头像生成)与页脚建站年份
+favicon: /images/favicon.png
+
+footer:
+  owner:
+    enable: true
+    since: 2026
+
 # Meting API(音乐播放器数据源):默认 i-meto 的音频已 404,换 injahow 公共实例
 CDN:
   option:
