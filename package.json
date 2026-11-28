@@ -28,5 +28,8 @@
     "onlyBuiltDependencies": [
       "hexo-util"
     ]
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
   }
 }
