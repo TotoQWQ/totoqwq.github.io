@@ -38,6 +38,7 @@ menu:
     资源: /resources/ || anzhiyu-icon-cloud-arrow-down
   关于:
     关于本人: /about/ || anzhiyu-icon-paper-plane
+    使用条例: /terms/ || anzhiyu-icon-file-lines
     随便逛逛: javascript:toRandomPost() || anzhiyu-icon-shoe-prints1
 
 # 友链页顶部横幅(需要 source/_data/link.json 有数据)

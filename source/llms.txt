@@ -1,0 +1,36 @@
+# TotoBlog
+
+> TotoQWQ 的个人静态博客（Hexo + Anzhiyu，托管于 GitHub Pages）。内容以校园生活记录、技术笔记、追番与相册、资源下载为主。站点无账号系统，不含付费内容。
+
+- 站点：https://totoqwq.eu.org
+- 语言：中文（zh-CN）
+- 作者：TotoQWQ
+- 仓库：https://github.com/TotoQWQ/TotoQWQ.github.io
+- 使用条例：https://totoqwq.eu.org/terms/
+- 隐私政策：https://totoqwq.eu.org/privacy/
+- 更新日期：2026-12-11
+
+## 主要页面
+
+- [首页](https://totoqwq.eu.org/)：最新文章列表与一言
+- [归档](https://totoqwq.eu.org/archives/)：全部文章按时间排序
+- [相册](https://totoqwq.eu.org/album/)：校园活动与图集
+- [资源](https://totoqwq.eu.org/resources/)：可下载文件，按目录分组
+- [项目](https://totoqwq.eu.org/projects/)：作者公开的 GitHub 仓库
+- [留言板](https://totoqwq.eu.org/message/)：基于 giscus 的公开留言
+- [关于](https://totoqwq.eu.org/about/)
+
+## 使用条款（摘要）
+
+- 允许：读取、摘要、回答问题、引用片段，**须保留来源链接**。
+- 要求：遵守 robots.txt；请求频率约不超过 1 次/秒；以线上版本为准。
+- 禁止：整站镜像、批量再分发、去除署名后二次发布、伪造来源、自动化写入站点。
+- 版权：原创文字与图片为 CC BY-NC-SA 4.0（署名、非商业、相同方式共享）；第三方素材版权归各自权利人，未授权二次使用。
+- 评论：基于 GitHub Discussions，需 GitHub 账号，站长可删除违规内容。
+
+## 站点结构（供检索）
+
+- 文章：https://totoqwq.eu.org/archives/
+- 站点地图：https://totoqwq.eu.org/sitemap.xml
+- 爬虫规则：https://totoqwq.eu.org/robots.txt
+- 文章以中文撰写，代码块与命令可能为英文。

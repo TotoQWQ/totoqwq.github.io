@@ -36,3 +36,7 @@ top_img: false
 ## 联系方式
 
 如对本站的隐私处理有疑问，可以在留言板留言，或通过 GitHub 仓库 [TotoQWQ/TotoQWQ.github.io](https://github.com/TotoQWQ/TotoQWQ.github.io) 与我联系。
+
+---
+
+另见：[使用条例](/terms/)（含面向 AI 与爬虫的引用规则）· [机器可读摘要](/llms.txt)

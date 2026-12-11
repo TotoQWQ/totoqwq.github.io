@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
 
+# 机器可读站点摘要（面向 AI / LLM）
+# https://totoqwq.eu.org/llms.txt
+# 使用条款见 https://totoqwq.eu.org/terms/
+
 Sitemap: https://totoqwq.eu.org/sitemap.xml
