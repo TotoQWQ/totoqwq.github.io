@@ -1,0 +1,171 @@
+/* 主页最下方: 千万别点 (致敬 PCL 彩蛋) */
+.dont-click-wrap {
+  margin: 18px 0 8px;
+  text-align: center;
+}
+
+.dont-click-btn {
+  display: inline-block;
+  padding: 10px 26px;
+  font-size: 0.95rem;
+  color: var(--anzhiyu-secondtext);
+  background: var(--card-bg);
+  border: 1px dashed #e05252;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 1px;
+}
+
+.dont-click-btn:hover {
+  color: #e05252;
+  border-color: #e05252;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -6px rgba(224, 82, 82, 0.5);
+}
+
+.dont-click-btn.dc-running {
+  animation: dc-btn-wobble 0.5s ease infinite;
+}
+
+.dont-click-hint {
+  margin-top: 8px;
+  min-height: 1.2em;
+  font-size: 0.8rem;
+  color: var(--anzhiyu-secondtext);
+}
+
+.dont-click-hint.dc-warn {
+  color: #e05252;
+}
+
+@keyframes dc-btn-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-2deg); }
+  75% { transform: rotate(2deg); }
+}
+
+/* 弹窗 */
+.dc-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.dc-dialog {
+  width: min(360px, 88vw);
+  padding: 20px 22px 16px;
+  background: var(--card-bg);
+  border: var(--style-border-always);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  text-align: center;
+  animation: dc-pop 0.18s ease-out;
+}
+
+@keyframes dc-pop {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.dc-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #e05252;
+  margin-bottom: 10px;
+}
+
+.dc-body {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--anzhiyu-fontcolor);
+  margin-bottom: 16px;
+  white-space: pre-line;
+}
+
+.dc-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.dc-ok {
+  flex: 1 1 0;
+  min-width: 76px;
+  padding: 8px 0;
+  font-size: 0.88rem;
+  color: var(--anzhiyu-fontcolor);
+  background: var(--anzhiyu-white-op, rgba(128, 128, 128, 0.12));
+  border: var(--style-border-always);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dc-ok:hover {
+  border-color: var(--anzhiyu-main);
+  color: var(--anzhiyu-main);
+}
+
+.dc-giveup {
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: var(--anzhiyu-secondtext);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dc-giveup.dc-giveup-red {
+  color: #e05252;
+  font-weight: 600;
+}
+
+/* 恶搞动画 */
+#body-wrap.dc-shaking {
+  animation: dc-shake 0.1s linear 12;
+}
+
+@keyframes dc-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(4px, -3px); }
+  50% { transform: translate(-4px, 3px); }
+  75% { transform: translate(3px, 3px); }
+}
+
+#body-wrap.dc-flipped {
+  transform: rotate(180deg);
+  transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dc-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 99997;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.dc-rain span {
+  position: absolute;
+  top: -40px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #e05252;
+  opacity: 0.85;
+  animation: dc-fall linear forwards;
+  white-space: nowrap;
+}
+
+@keyframes dc-fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0.2;
+  }
+}
