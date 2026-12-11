@@ -36,6 +36,7 @@ menu:
     相册集: /album/ || anzhiyu-icon-images
     我的项目: /projects/ || anzhiyu-icon-folder-open
     资源: /resources/ || anzhiyu-icon-cloud-arrow-down
+    代办需求: /todo/ || anzhiyu-icon-list-check
   关于:
     关于本人: /about/ || anzhiyu-icon-paper-plane
     使用条例: /terms/ || anzhiyu-icon-file-lines
@@ -87,10 +88,12 @@ inject:
     - '<link rel="stylesheet" href="/projects/projects.css?v=20261211f" media="defer" onload="this.media=''all''">'
     - '<link rel="stylesheet" href="/dontclick/dontclick.css?v=20261211h" media="defer" onload="this.media=''all''">'
     - '<link rel="stylesheet" href="/resources/resources.css?v=20261211k" media="defer" onload="this.media=''all''">'
+    - '<link rel="stylesheet" href="/todo/todo.css?v=20261211m" media="defer" onload="this.media=''all''">'
   bottom:
     - '<script src="/live2d/autoload.js?v=20261129f" defer></script>'
     - '<script src="/hitokoto/hitokoto.js?v=20261211d" defer></script>'
     - '<script src="/projects/projects.js?v=20261211f" defer></script>'
     - '<script src="/dontclick/dontclick.js?v=20261211h" defer></script>'
     - '<script src="/resources/resources.js?v=20261211k" defer></script>'
+    - '<script src="/todo/todo.js?v=20261211m" defer></script>'
 

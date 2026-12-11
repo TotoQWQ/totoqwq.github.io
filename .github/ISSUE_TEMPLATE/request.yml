@@ -1,0 +1,44 @@
+name: 需求 / 代办
+description: 提交一个功能需求、改进建议或待办事项；站长评估后会把它划入"代办"，完成后移入"已完成"
+title: "[需求] "
+labels: ["需求"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你的建议！请尽量描述清楚，方便评估。
+        提交后会先出现在「代办/需求」页的**待评估**区；站长评估可行后会标为**代办**，完成后移入**已完成**。
+  - type: textarea
+    id: desc
+    attributes:
+      label: 需求描述
+      description: 你希望增加 / 改进什么？越具体越好
+      placeholder: 例如：希望资源页支持按文件类型筛选
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 使用场景 / 理由
+      description: 这个需求解决什么问题？谁会用到？
+    validations:
+      required: false
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 你希望的优先级
+      options:
+        - 低（有空再说）
+        - 中（影响到使用）
+        - 高（严重影响使用）
+    validations:
+      required: true
+  - type: checkboxes
+    id: note
+    attributes:
+      label: 提交须知
+      options:
+        - label: 我明白提交 Issue 需要 GitHub 账号，且内容会公开可见
+          required: true
+        - label: 我确认内容不含个人隐私、密钥或其他敏感信息
+          required: true
