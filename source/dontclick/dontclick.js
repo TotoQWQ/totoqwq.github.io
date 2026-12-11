@@ -1,13 +1,19 @@
 /*!
  * 主页最下方: 千万别点 (致敬 PCL 的彩蛋)
  * 玩法: 点按钮 -> 弹窗里三个一样的"确定" -> 每选择一个触发不同的无害恶搞动画
- * 限制: 同一年只触发一次(和 PCL 一样), 记录在 localStorage
+ * 限制: 同一次页面访问内只能玩一次, 刷新页面即重置(不写持久存储)
  */
 (function () {
   if (window.__totoDontClick) return;
   window.__totoDontClick = true;
 
-  const YEAR_KEY = 'totoDontClickYear';
+  // 清理旧版本留下的"一年一次"记录
+  try {
+    localStorage.removeItem('totoDontClickYear');
+  } catch (e) {
+    /* ignore */
+  }
+
   const GIVEUP_LINES = [
     '不行，你都点开了。',
     '真的不点了？按钮就在那儿哦。',
@@ -17,6 +23,7 @@
 
   let giveupCount = 0;
   let busy = false;
+  let completed = false; // 仅内存记录, 刷新即重置
 
   function isHome() {
     return window.location.pathname.replace(/\/+$/, '') === '' || window.location.pathname === '/';
@@ -44,14 +51,6 @@
     if (!hint) return;
     hint.textContent = text || '';
     hint.classList.toggle('dc-warn', !!warn);
-  }
-
-  function completedThisYear() {
-    return String(new Date().getFullYear()) === localStorage.getItem(YEAR_KEY);
-  }
-
-  function markCompleted() {
-    localStorage.setItem(YEAR_KEY, String(new Date().getFullYear()));
   }
 
   /* ---------- 弹窗 ---------- */
@@ -157,8 +156,8 @@
 
   function finish(message) {
     busy = false;
-    markCompleted();
-    setHint(message + ' 🎉 今年不会再触发了，明年再来。', false);
+    completed = true;
+    setHint(message + ' 🎉 刷新页面可以再来一次。', false);
     const btn = document.getElementById('dont-click-btn');
     if (btn) {
       btn.textContent = '已上当';
@@ -173,10 +172,10 @@
     const btn = document.getElementById('dont-click-btn');
     if (!btn || btn.dataset.bound === '1') return;
     btn.dataset.bound = '1';
-    if (completedThisYear()) btn.textContent = '已上当';
+    if (completed) btn.textContent = '已上当';
     btn.addEventListener('click', function () {
-      if (completedThisYear()) {
-        setHint('今年已经玩过一次啦，明年再来～', true);
+      if (completed) {
+        setHint('已经中招过啦，刷新页面就能再来一次～', true);
         return;
       }
       openDialog();
