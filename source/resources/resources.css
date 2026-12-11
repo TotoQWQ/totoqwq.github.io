@@ -1,0 +1,263 @@
+/* 资源页 (AList 风格文件列表) */
+.res-app {
+  margin-top: 4px;
+}
+
+.res-card {
+  border: var(--style-border-always);
+  border-radius: 12px;
+  background: var(--card-bg);
+  box-shadow: var(--anzhiyu-shadow-border);
+  overflow: hidden;
+}
+
+.res-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: var(--style-border-always);
+}
+
+.res-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  font-size: 0.88rem;
+  color: var(--anzhiyu-secondtext);
+  min-width: 0;
+}
+
+.res-crumb {
+  background: none;
+  border: 0;
+  padding: 2px 6px;
+  font-size: 0.88rem;
+  color: var(--anzhiyu-fontcolor);
+  cursor: pointer;
+  border-radius: 6px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res-crumb:hover {
+  background: rgba(128, 128, 128, 0.14);
+  color: var(--anzhiyu-main);
+}
+
+.res-crumb.is-root {
+  font-weight: 600;
+}
+
+.res-sep {
+  opacity: 0.5;
+  padding: 0 1px;
+}
+
+.res-search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.res-search input {
+  width: 200px;
+  max-width: 42vw;
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  color: var(--anzhiyu-fontcolor);
+  background: var(--anzhiyu-white-op, rgba(128, 128, 128, 0.12));
+  border: var(--style-border-always);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.res-search input:focus {
+  border-color: var(--anzhiyu-main);
+}
+
+.res-count {
+  font-size: 0.78rem;
+  color: var(--anzhiyu-secondtext);
+  white-space: nowrap;
+}
+
+.res-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  table-layout: fixed;
+}
+
+.res-table th {
+  padding: 9px 16px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.76rem;
+  letter-spacing: 0.4px;
+  color: var(--anzhiyu-secondtext);
+  border-bottom: var(--style-border-always);
+  background: rgba(128, 128, 128, 0.06);
+}
+
+.res-table th.res-col-size,
+.res-table th.res-col-time {
+  width: 120px;
+}
+
+.res-table th.res-col-act {
+  width: 92px;
+  text-align: right;
+}
+
+.res-row {
+  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+  transition: background 0.16s ease;
+}
+
+.res-row:last-child {
+  border-bottom: 0;
+}
+
+.res-row:hover {
+  background: rgba(128, 128, 128, 0.09);
+}
+
+.res-row td {
+  padding: 10px 16px;
+  vertical-align: middle;
+  color: var(--anzhiyu-fontcolor);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.res-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.res-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--anzhiyu-fontcolor);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.res-name-text:hover {
+  color: var(--anzhiyu-main);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.res-sub {
+  margin-left: 8px;
+  font-size: 0.74rem;
+  color: var(--anzhiyu-secondtext);
+}
+
+.res-ico {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.3px;
+  user-select: none;
+}
+
+.res-ico-folder {
+  background: transparent;
+}
+
+.res-ico-folder svg {
+  width: 26px;
+  height: 26px;
+  fill: #f0b429;
+}
+
+.res-size,
+.res-time {
+  color: var(--anzhiyu-secondtext);
+  font-size: 0.8rem;
+}
+
+.res-act {
+  text-align: right;
+}
+
+.res-dl {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  color: var(--anzhiyu-main);
+  border: 1px solid var(--anzhiyu-main);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.res-dl:hover {
+  background: var(--anzhiyu-main);
+  color: #fff;
+}
+
+.res-empty,
+.res-loading {
+  padding: 34px 16px;
+  text-align: center;
+  color: var(--anzhiyu-secondtext);
+  font-size: 0.86rem;
+  line-height: 1.8;
+}
+
+.res-hint {
+  padding: 10px 16px 14px;
+  font-size: 0.76rem;
+  color: var(--anzhiyu-secondtext);
+  border-top: 1px dashed rgba(128, 128, 128, 0.18);
+}
+
+@media screen and (max-width: 768px) {
+  .res-toolbar {
+    padding: 10px 12px;
+  }
+
+  .res-search {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .res-search input {
+    width: 100%;
+    max-width: none;
+  }
+
+  .res-table th.res-col-size,
+  .res-table td.res-size,
+  .res-table th.res-col-time,
+  .res-table td.res-time {
+    display: none;
+  }
+
+  .res-table th,
+  .res-row td {
+    padding: 9px 12px;
+  }
+}
