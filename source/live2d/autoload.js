@@ -18,7 +18,7 @@
   if (window.innerWidth < 320) return;
 
   const live2d_path = '/live2d/';
-  const VER = '20261211n'; // 改资源时同步改版本号, 避免浏览器用旧缓存
+  const VER = '20261211r'; // 改资源时同步改版本号, 避免浏览器用旧缓存
 
   // 模型选择:
   //   true  = Project SEKAI 版初音(Cubism 3, 运行时从第三方资源站加载, 本仓库不存素材)
@@ -72,33 +72,30 @@
     }
 
     // PJSK 模型的动作组命名是 w-xxx, SDK 只认 Idle / TapBody。
-    // 把一批姿态动作塞进 Idle(每次随机播一个, 形成动作轮播),
-    // 再把一批反馈动作塞进 TapBody; 其余 400+ 组不加载, 避免 SDK 全量预取。
-    // 注: 该 SDK 不缓存动作文件, 本轮播会反复读同一个文件, 这里做内存缓存。
+    // 待机只选"对话手势"类(点头/歪头/看左右/害羞等): 这类播完会回到自然站姿;
+    // 不用 *-pose / *-guts 等摆姿势动作——它们结尾停在特定造型, 手臂会像被冻住。
+    // 其余 400+ 组不加载, 避免 SDK 全量预取; 动作文件做内存缓存(SDK 自己不复用)。
     const IDLE_MOTIONS = [
       'w-special15-yurayura',
-      'w-normal16-pose',
-      'w-normal15-pose',
-      'w-normal03-pose',
-      'w-cute01-pose',
-      'w-cute02-wink',
-      'w-cool02-pose',
-      'w-happy02-pose',
+      'w-normal03-nod',
+      'w-normal15-nod',
+      'w-normal08-nod',
       'w-normal16-tilthead',
       'w-cute01-tilthead',
-      'w-normal03-nod',
-      'w-special02-guruguru'
+      'w-cute02-wink',
+      'w-normal03-lookleft',
+      'w-normal03-lookright',
+      'w-pure12-shy',
+      'w-pure12-fidget',
+      'w-cute01-glad'
     ];
     const TAP_MOTIONS = [
+      // 同样避免摆姿势类, 只保留会回位的反馈动作
       'w-cool06-nod',
       'w-normal03-nod',
-      'w-cute02-guts',
-      'w-happy11-guts',
       'w-cute01-wink04',
       'w-normal16-shakehead',
-      'w-cool02-thumb',
-      'w-special11-wandahoi',
-      'w-special12-catch'
+      'w-cute02-nod'
     ];
     const MODEL_JSON_HINT = 'live2Dpet_Miku';
     const originalFetch = window.fetch.bind(window);
