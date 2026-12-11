@@ -18,7 +18,7 @@
   if (window.innerWidth < 320) return;
 
   const live2d_path = '/live2d/';
-  const VER = '20261211r'; // 改资源时同步改版本号, 避免浏览器用旧缓存
+  const VER = '20261211s'; // 改资源时同步改版本号, 避免浏览器用旧缓存
 
   // 模型选择:
   //   true  = Project SEKAI 版初音(Cubism 3, 运行时从第三方资源站加载, 本仓库不存素材)
@@ -112,14 +112,26 @@
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
 
-      // 动作文件: 每个 URL 只真正下载一次
+      // 动作文件: 每个 URL 只真正下载一次; 并关掉 Meta.Loop
+      // (PJSK 动作默认 Loop=true, 会永远循环同一个动作, 看起来僵住)
       if (url.indexOf('jsdelivr') !== -1 && url.indexOf('.motion3.json') !== -1) {
         if (!motionCache.has(url)) {
           motionCache.set(
             url,
-            originalFetch(input, init).then(res =>
-              res.ok ? res.text() : Promise.reject(new Error('motion ' + res.status))
-            )
+            originalFetch(input, init)
+              .then(res => (res.ok ? res.text() : Promise.reject(new Error('motion ' + res.status))))
+              .then(txt => {
+                try {
+                  const json = JSON.parse(txt);
+                  if (json.Meta && json.Meta.Loop) {
+                    json.Meta.Loop = false;
+                    return JSON.stringify(json);
+                  }
+                } catch (e) {
+                  /* 解析失败就用原文 */
+                }
+                return txt;
+              })
           );
         }
         return motionCache.get(url).then(
@@ -141,6 +153,11 @@
             const firstKey = Object.keys(all)[0];
             if (firstKey) idle.push.apply(idle, all[firstKey]);
           }
+          // 拉长淡入淡出, 让动作之间过渡更柔和(默认 0.5 秒偏生硬)
+          idle.concat(tap).forEach(function (entry) {
+            entry.FadeInTime = 1.2;
+            entry.FadeOutTime = 1.2;
+          });
           f.Motions = { Idle: idle };
           if (tap.length) f.Motions.TapBody = tap;
           return new Response(JSON.stringify(json), { status: 200, headers: { 'Content-Type': 'application/json' } });
