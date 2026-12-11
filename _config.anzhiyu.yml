@@ -34,6 +34,7 @@ menu:
     音乐馆: /music/ || anzhiyu-icon-music
     追番页: /bangumis/ || anzhiyu-icon-bilibili
     相册集: /album/ || anzhiyu-icon-images
+    我的项目: /projects/ || anzhiyu-icon-folder-open
   关于:
     关于本人: /about/ || anzhiyu-icon-paper-plane
     随便逛逛: javascript:toRandomPost() || anzhiyu-icon-shoe-prints1
@@ -81,7 +82,9 @@ CDN:
 inject:
   head:
     - '<link rel="stylesheet" href="/hitokoto/hitokoto.css?v=20261211d" media="defer" onload="this.media=''all''">'
+    - '<link rel="stylesheet" href="/projects/projects.css?v=20261211f" media="defer" onload="this.media=''all''">'
   bottom:
     - '<script src="/live2d/autoload.js?v=20261129f" defer></script>'
     - '<script src="/hitokoto/hitokoto.js?v=20261211d" defer></script>'
+    - '<script src="/projects/projects.js?v=20261211f" defer></script>'
 
