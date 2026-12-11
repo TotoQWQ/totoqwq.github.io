@@ -17,8 +17,17 @@
 - [相册](https://totoqwq.eu.org/album/)：校园活动与图集
 - [资源](https://totoqwq.eu.org/resources/)：可下载文件，按目录分组
 - [项目](https://totoqwq.eu.org/projects/)：作者公开的 GitHub 仓库
+- [追番](https://totoqwq.eu.org/bangumis/)：作者看过的番剧列表
+- [音乐馆](https://totoqwq.eu.org/music/)：歌单试听（VOCALOID 术曲、Project SEKAI、轻音少女等）
+- [代办 / 需求](https://totoqwq.eu.org/todo/)：访客可提交需求并查看处理进度（数据来自本仓库 GitHub Issues）
 - [留言板](https://totoqwq.eu.org/message/)：基于 giscus 的公开留言
 - [关于](https://totoqwq.eu.org/about/)
+
+## 交互功能（供理解页面行为）
+
+- 评论与留言板：基于 GitHub Discussions（giscus），需登录 GitHub 账号
+- 需求板：通过 GitHub Issue 表单提交，本站无自建后端
+- 站内搜索：静态索引，路径 /search.xml
 
 ## 使用条款（摘要）
 

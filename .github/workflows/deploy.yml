@@ -29,6 +29,12 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build with Hexo
         run: pnpm exec hexo generate
+      # 模板报错时 Hexo 不会让构建失败, 只会输出 0 字节的页面; 这里拦住, 避免把空站发布出去
+      - name: Check generated pages
+        run: |
+          test -s public/index.html
+          test -s public/404.html
+          test -s public/CNAME
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

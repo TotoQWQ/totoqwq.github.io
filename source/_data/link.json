@@ -7,7 +7,7 @@
       {
         "name": "Anzhiyu 主题",
         "link": "https://hexo.anheyu.com/",
-        "avatar": "https://npm.elemecdn.com/anzhiyu-blog@2.0.5/img/favicon.png",
+        "avatar": "/favicon.ico",
         "descr": "本站使用的主题,简洁美丽",
         "recommend": true
       },

@@ -46,6 +46,7 @@ menu:
 linkPageTop:
   enable: true
   title: 欢迎交换友链
+  addFriendPlaceholder: "昵称：\n网站地址：\n头像图片链接（可选）：\n一句话介绍：\n"
 
 # 左下角音乐播放器:初音未来传说曲歌单(网易云)
 nav_music:
@@ -67,6 +68,89 @@ preloader:
 post_copyright:
   location: 温州
 
+# ---------- 下面是把主题自带的"作者默认内容"换成站长自己的 ----------
+
+# 打赏: 主题自带的微信/支付宝收款码是主题作者的, 本站没有开通打赏, 关闭
+# (收款码列表的清空由 scripts/reward-off.js 完成, 原因见该文件注释)
+
+# 侧栏"公众号"翻转卡片: 默认两张图是主题作者的(背面那张已失效)
+# 等拿到自己的公众号二维码后, 改成 enable: true 并把 face / backFace 换成 /images/ 下的图
+aside:
+  card_weixin:
+    enable: false
+
+# 侧栏"建站天数"的起算日: 站点实际建于 2026-11-28(主题默认是主题作者的建站日)
+runtimeshow:
+  publish_date: 11/28/2026 00:00:00
+
+# 站长验证: 还没向搜索引擎提交过验证, 不输出占位的验证 meta
+site_verification:
+
+# 首页顶部横幅: 分类入口指向站内真实存在的页面, 右侧推荐位放站长的公众号
+home_top:
+  siteText: totoqwq.eu.org
+  category:
+    - name: 生活
+      path: /categories/生活/
+      shadow: var(--anzhiyu-shadow-green)
+      class: green
+      icon: anzhiyu-icon-book
+    - name: 相册
+      path: /album/
+      shadow: var(--anzhiyu-shadow-blue)
+      class: blue
+      icon: anzhiyu-icon-images
+    - name: 追番
+      path: /bangumis/
+      shadow: var(--anzhiyu-shadow-red)
+      class: red
+      icon: anzhiyu-icon-bilibili
+  banner:
+    tips: 微信公众号
+    title: ToLoveNeko
+    image: /images/yuandan/cover.jpeg
+    link: https://mp.weixin.qq.com/s/z6RNcBhiFy_G6iYlm8_L4A
+
+# 中控台 / 手机侧栏里的快捷链接(主题默认指向主题作者的站点和图床)
+nav:
+  enable: false
+  travelling: false
+  clock: false
+  menu:
+    - title: 站内
+      item:
+        - name: 文章归档
+          link: /archives/
+          icon: /images/favicon.png
+        - name: 音乐馆
+          link: /music/
+          icon: /images/favicon.png
+    - title: 站外
+      item:
+        - name: GitHub
+          link: https://github.com/TotoQWQ
+          icon: /images/favicon.png
+        - name: 公众号 ToLoveNeko
+          link: https://mp.weixin.qq.com/s/z6RNcBhiFy_G6iYlm8_L4A
+          icon: /images/favicon.png
+
+# 关闭主题作者留在浏览器控制台里的开机彩蛋(署名是主题作者, 还会屏蔽全站的 console.log)
+console:
+  enable: false
+
+# 文章顶部"AI 摘要": 本地模式只是截取正文却标注成主题名, 默认配置里还带着占位的 key, 关闭
+post_head_ai_description:
+  enable: false
+  gptName:
+  btnLink:
+  key:
+  Referer:
+
+# 站内搜索: 404 页提示"请尝试站内搜索", 这里把它真正打开(索引由 hexo-generator-searchdb 生成)
+local_search:
+  enable: true
+  preload: false
+
 # 站点图标(用头像生成)与页脚建站年份
 favicon: /images/favicon.png
 
@@ -84,14 +168,14 @@ CDN:
 # ?v= 版本号用于破除浏览器缓存, 更新 /live2d/ 下文件后请同步改这里和 autoload.js 里的 VER
 inject:
   head:
-    - '<link rel="stylesheet" href="/hitokoto/hitokoto.css?v=20261211d" media="defer" onload="this.media=''all''">'
+    - '<link rel="stylesheet" href="/hitokoto/hitokoto.css?v=20261211t" media="defer" onload="this.media=''all''">'
     - '<link rel="stylesheet" href="/projects/projects.css?v=20261211f" media="defer" onload="this.media=''all''">'
     - '<link rel="stylesheet" href="/dontclick/dontclick.css?v=20261211q" media="defer" onload="this.media=''all''">'
     - '<link rel="stylesheet" href="/resources/resources.css?v=20261211k" media="defer" onload="this.media=''all''">'
     - '<link rel="stylesheet" href="/todo/todo.css?v=20261211m" media="defer" onload="this.media=''all''">'
   bottom:
     - '<script src="/live2d/autoload.js?v=20261211s" defer></script>'
-    - '<script src="/hitokoto/hitokoto.js?v=20261211d" defer></script>'
+    - '<script src="/hitokoto/hitokoto.js?v=20261211t" defer></script>'
     - '<script src="/projects/projects.js?v=20261211f" defer></script>'
     - '<script src="/dontclick/dontclick.js?v=20261211q" defer></script>'
     - '<script src="/resources/resources.js?v=20261211k" defer></script>'

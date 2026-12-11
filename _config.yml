@@ -28,7 +28,9 @@ archive_dir: archives
 category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
+# live2d 下的 .json 不渲染, 也不进站点地图(站点地图插件默认会把它们当成页面列出来)
 skip_render:
+  - 'live2d/**/*.json'
 
 # Writing
 new_post_name: :title.md # File name of new posts
@@ -118,3 +120,10 @@ bangumi:
   extraOrder: 1
   extra_options:
     top_img: false
+
+# 站内搜索索引
+# 由 hexo-generator-searchdb 生成, 主题 _config.anzhiyu.yml 里 local_search.enable: true 时读取
+search:
+  path: search.xml
+  field: post
+  content: true
