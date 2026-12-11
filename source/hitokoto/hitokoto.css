@@ -1,0 +1,51 @@
+/* 首页一言卡片 */
+.hitokoto-card {
+  background: var(--card-bg);
+  border: var(--style-border-always);
+  border-radius: 12px;
+  box-shadow: var(--anzhiyu-shadow-border);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  transition: all 0.3s ease 0s;
+}
+
+.hitokoto-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  color: var(--anzhiyu-secondtext);
+}
+
+.hitokoto-label i {
+  font-size: 0.9rem;
+  color: var(--anzhiyu-main);
+}
+
+.hitokoto-text {
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--anzhiyu-fontcolor);
+  opacity: 1;
+  transition: opacity 0.22s ease;
+  word-break: break-word;
+}
+
+.hitokoto-from {
+  margin-top: 6px;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--anzhiyu-secondtext);
+}
+
+@media screen and (max-width: 768px) {
+  .hitokoto-card {
+    margin: 0 20px 20px;
+    padding: 14px 16px;
+  }
+
+  .hitokoto-text {
+    font-size: 0.95rem;
+  }
+}

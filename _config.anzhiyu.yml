@@ -79,6 +79,9 @@ CDN:
 # Live2D 初音看板娘:静态资源托管在 /live2d/,关闭后左下角出现唤起按钮
 # ?v= 版本号用于破除浏览器缓存, 更新 /live2d/ 下文件后请同步改这里和 autoload.js 里的 VER
 inject:
+  head:
+    - '<link rel="stylesheet" href="/hitokoto/hitokoto.css?v=20261211d" media="defer" onload="this.media=''all''">'
   bottom:
     - '<script src="/live2d/autoload.js?v=20261129f" defer></script>'
+    - '<script src="/hitokoto/hitokoto.js?v=20261211d" defer></script>'
 
