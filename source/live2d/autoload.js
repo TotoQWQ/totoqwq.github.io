@@ -18,7 +18,7 @@
   if (window.innerWidth < 320) return;
 
   const live2d_path = '/live2d/';
-  const VER = '20261129f'; // 改资源时同步改版本号, 避免浏览器用旧缓存
+  const VER = '20261211n'; // 改资源时同步改版本号, 避免浏览器用旧缓存
 
   // 模型选择:
   //   true  = Project SEKAI 版初音(Cubism 3, 运行时从第三方资源站加载, 本仓库不存素材)
@@ -71,12 +71,46 @@
       return;
     }
 
-    // PJSK 模型的动作组命名是 w-xxx 之类, SDK 只认 Idle / TapBody;
-    // 拉模型配置时注入: Idle -> 摇摆动作, TapBody -> 点头动作, 让她会动、点她会回应
-    // 注: 该 SDK 不缓存动作文件, 待机循环会反复请求, 这里顺带做内存缓存
+    // PJSK 模型的动作组命名是 w-xxx, SDK 只认 Idle / TapBody。
+    // 把一批姿态动作塞进 Idle(每次随机播一个, 形成动作轮播),
+    // 再把一批反馈动作塞进 TapBody; 其余 400+ 组不加载, 避免 SDK 全量预取。
+    // 注: 该 SDK 不缓存动作文件, 本轮播会反复读同一个文件, 这里做内存缓存。
+    const IDLE_MOTIONS = [
+      'w-special15-yurayura',
+      'w-normal16-pose',
+      'w-normal15-pose',
+      'w-normal03-pose',
+      'w-cute01-pose',
+      'w-cute02-wink',
+      'w-cool02-pose',
+      'w-happy02-pose',
+      'w-normal16-tilthead',
+      'w-cute01-tilthead',
+      'w-normal03-nod',
+      'w-special02-guruguru'
+    ];
+    const TAP_MOTIONS = [
+      'w-cool06-nod',
+      'w-normal03-nod',
+      'w-cute02-guts',
+      'w-happy11-guts',
+      'w-cute01-wink04',
+      'w-normal16-shakehead',
+      'w-cool02-thumb',
+      'w-special11-wandahoi',
+      'w-special12-catch'
+    ];
     const MODEL_JSON_HINT = 'live2Dpet_Miku';
     const originalFetch = window.fetch.bind(window);
     const motionCache = new Map();
+
+    function collectMotions(all, names) {
+      const out = [];
+      names.forEach(function (name) {
+        if (all[name]) out.push.apply(out, all[name]);
+      });
+      return out;
+    }
 
     window.fetch = function (input, init) {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -104,15 +138,14 @@
         .then(json => {
           const f = (json && json.FileReferences) || {};
           const all = f.Motions || {};
-          const groups = Object.keys(all);
-          const idleKey = ['w-special15-yurayura', 'w-cool06-nod'].find(k => all[k]) || groups[0];
-          const tapKey = ['w-cool06-nod', 'w-cool01-nod', 'w-adult01-nod'].find(k => all[k]);
-          // 原本有 400+ 个动作组, SDK 会把它们全部预加载;
-          // 这里只保留待机 + 点击两种, 大幅减少请求
-          const trimmed = {};
-          if (idleKey) trimmed.Idle = all[idleKey];
-          if (tapKey) trimmed.TapBody = all[tapKey];
-          f.Motions = trimmed;
+          const idle = collectMotions(all, IDLE_MOTIONS);
+          const tap = collectMotions(all, TAP_MOTIONS);
+          if (!idle.length) {
+            const firstKey = Object.keys(all)[0];
+            if (firstKey) idle.push.apply(idle, all[firstKey]);
+          }
+          f.Motions = { Idle: idle };
+          if (tap.length) f.Motions.TapBody = tap;
           return new Response(JSON.stringify(json), { status: 200, headers: { 'Content-Type': 'application/json' } });
         });
     };
