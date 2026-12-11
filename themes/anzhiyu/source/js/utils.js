@@ -1,3 +1,11 @@
+// 音乐馆歌单: 点"切换歌单"按钮循环切换
+const MUSIC_PLAYLISTS = [
+  { name: "初音未来传说曲", id: "2421136671", server: "netease" },
+  { name: "Project SEKAI", id: "7371449813", server: "netease" },
+  { name: "轻音少女 K-ON!", id: "812754", server: "netease" },
+  { name: "超时空辉夜姬", id: "17694522788", server: "netease" }
+];
+
 const anzhiyu = {
   debounce: (func, wait = 0, immediate = false) => {
     let timeout;
@@ -845,8 +853,10 @@ const anzhiyu = {
       return;
     }
     const urlParams = new URLSearchParams(window.location.search);
-    const userId = "2421136671";
-    const userServer = "netease";
+    const savedIndex = Number(localStorage.getItem("musicPlaylistIndex") || 0);
+    const savedPlaylist = MUSIC_PLAYLISTS[savedIndex] || MUSIC_PLAYLISTS[0];
+    const userId = savedPlaylist.id;
+    const userServer = savedPlaylist.server;
     const anMusicPageMeting = document.getElementById("anMusic-page-meting");
     if (urlParams.get("id") && urlParams.get("server")) {
       const id = urlParams.get("id");
@@ -902,16 +912,12 @@ const anzhiyu = {
 
     // 监听增加单曲按钮
     anMusicBtnGetSong.addEventListener("click", () => {
-      if (changeMusicListFlag) {
-        const anMusicPage = document.getElementById("anMusic-page");
-        const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
-        const allAudios = metingAplayer.list.audios;
-        const randomIndex = Math.floor(Math.random() * allAudios.length);
-        // 随机播放一首
-        metingAplayer.list.switch(randomIndex);
-      } else {
-        anzhiyu.cacheAndPlayMusic();
-      }
+      const anMusicPage = document.getElementById("anMusic-page");
+      const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
+      const allAudios = metingAplayer.list.audios;
+      if (!allAudios.length) return;
+      // 在当前歌单里随机播放一首
+      metingAplayer.list.switch(Math.floor(Math.random() * allAudios.length));
     });
     anMusicRefreshBtn.addEventListener("click", () => {
       localStorage.removeItem("musicData");
@@ -960,38 +966,51 @@ const anzhiyu = {
       }
     });
   },
-  // 切换歌单
+  // 切换歌单(循环切换 MUSIC_PLAYLISTS, 直接替换当前播放器列表, 保留播放器实例与快捷键绑定)
   changeMusicList: async function () {
     const anMusicPage = document.getElementById("anMusic-page");
-    const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
-    const currentTime = new Date().getTime();
-    const cacheData = JSON.parse(localStorage.getItem("musicData")) || { timestamp: 0 };
-    let songs = [];
+    if (!anMusicPage) return;
+    const meting = anMusicPage.querySelector("meting-js");
+    const aplayer = meting && meting.aplayer;
+    if (!aplayer) return;
 
-    if (changeMusicListFlag) {
-      songs = defaultPlayMusicList;
-    } else {
-      // 保存当前默认播放列表，以使下次可以切换回来
-      defaultPlayMusicList = metingAplayer.list.audios;
-      // 如果缓存的数据没有过期，直接使用
-      if (currentTime - cacheData.timestamp < 24 * 60 * 60 * 1000) {
-        songs = cacheData.songs;
-      } else {
-        // 否则重新从服务器获取数据
-        const response = await fetch("/json/music.json");
-        songs = await response.json();
-        cacheData.timestamp = currentTime;
-        cacheData.songs = songs;
-        localStorage.setItem("musicData", JSON.stringify(cacheData));
+    let index = Number(localStorage.getItem("musicPlaylistIndex") || 0);
+    index = (index + 1) % MUSIC_PLAYLISTS.length;
+    const playlist = MUSIC_PLAYLISTS[index];
+
+    const apiTemplate =
+      window.meting_api ||
+      "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r";
+    const apiUrl = apiTemplate
+      .replace(":server", playlist.server)
+      .replace(":type", "playlist")
+      .replace(":id", playlist.id)
+      .replace(":auth", "")
+      .replace(":r", Math.random());
+
+    try {
+      const response = await fetch(apiUrl);
+      const data = await response.json();
+      const songs = (data || [])
+        .map(item => ({
+          name: item.title || item.name || "未知曲目",
+          artist: item.author || item.artist || "",
+          url: item.url,
+          cover: item.pic || item.cover || "",
+          lrc: item.lrc || ""
+        }))
+        .filter(item => item.url);
+      if (!songs.length) {
+        anzhiyu.snackbarShow("歌单加载失败, 稍后再试试");
+        return;
       }
+      aplayer.list.clear();
+      aplayer.list.add(songs);
+      localStorage.setItem("musicPlaylistIndex", index);
+      anzhiyu.snackbarShow("已切换歌单: " + playlist.name + " (" + songs.length + " 首)");
+    } catch (e) {
+      anzhiyu.snackbarShow("歌单加载失败, 稍后再试试");
     }
-
-    // 清除当前播放列表并添加新的歌曲
-    metingAplayer.list.clear();
-    metingAplayer.list.add(songs);
-
-    // 切换标志位
-    changeMusicListFlag = !changeMusicListFlag;
   },
   // 控制台音乐列表监听
   addEventListenerConsoleMusicList: function () {
