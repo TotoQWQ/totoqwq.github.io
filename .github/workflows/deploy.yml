@@ -13,6 +13,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Shanghai # 文章链接里的年月日按北京时间算, 与本地预览一致(构建机默认是 UTC)
     steps:
       - name: Checkout
         uses: actions/checkout@v4
