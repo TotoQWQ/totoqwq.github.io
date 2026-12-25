@@ -234,6 +234,49 @@
   border-top: 1px dashed rgba(128, 128, 128, 0.18);
 }
 
+.res-hint a {
+  color: var(--anzhiyu-main);
+  text-decoration: none;
+}
+
+.res-hint a:hover {
+  text-decoration: underline;
+}
+
+/* 大文件(GitHub Releases)分组标题行, 与本地文件共处同一张列表 */
+.res-group-row td {
+  padding: 8px 16px;
+  background: rgba(128, 128, 128, 0.06);
+  border-bottom: var(--style-border-always);
+  white-space: normal;
+}
+
+.res-group-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--anzhiyu-fontcolor);
+}
+
+.res-group-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: var(--anzhiyu-secondtext);
+}
+
+.res-release-label {
+  flex: 0 0 auto;
+  max-width: 60%;
+}
+
+.res-sub-desc {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media screen and (max-width: 768px) {
   .res-toolbar {
     padding: 10px 12px;
@@ -259,5 +302,13 @@
   .res-table th,
   .res-row td {
     padding: 9px 12px;
+  }
+
+  .res-sub-desc {
+    display: none;
+  }
+
+  .res-release-label {
+    max-width: none;
   }
 }

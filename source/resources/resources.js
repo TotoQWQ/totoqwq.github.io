@@ -41,6 +41,25 @@
   const FOLDER_SVG =
     '<svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>';
 
+  // 大文件(超过仓库 / Pages 限制)托管在同仓库的 GitHub Releases 里, 不随仓库提交
+  const RELEASE_REPO = 'TotoQWQ/totoqwq.github.io';
+  const RELEASE_TAG = 'res-aiagent-2026';
+  const RELEASE_PAGE = 'https://github.com/' + RELEASE_REPO + '/releases/tag/' + RELEASE_TAG;
+  const RELEASE_BASE = 'https://github.com/' + RELEASE_REPO + '/releases/download/' + RELEASE_TAG + '/';
+  const RELEASE_GROUPS = [
+    {
+      title: '班会演讲 · AI Agent 框架',
+      note: '五个压缩包解压到同一目录即可合并(顶层目录「班会演讲-AIAgent/」)。文件托管在 GitHub Releases，国内网络下载可能需要代理。',
+      files: [
+        { name: 'aiagent-01-ppt-final-docs.zip', size: 353304741, label: '演讲 PPT 与成品文档', desc: '试卷、演讲稿、思维导图、AI 原理、模型速查、Agent 工具、统计图及配图' },
+        { name: 'aiagent-02-installers.zip', size: 544105453, label: '请事先安装', desc: 'ZCode、deepseek-harness 安装包及配套小工具' },
+        { name: 'aiagent-03-videos.zip', size: 249724686, label: '视频素材', desc: '班会用到的 4 段视频素材' },
+        { name: 'aiagent-04-3b1b-figures.zip', size: 42541758, label: '3B1B 原图与配图', desc: '3B1B 原图、AI 模型图、原理图' },
+        { name: 'aiagent-05-agent-docs.zip', size: 34326122, label: 'Agent 与 AI 原理资料', desc: 'Agent 资料、AI 原理文字资料、制作脚本' }
+      ]
+    }
+  ];
+
   let manifest = null;
   let cwd = [];
   let query = '';
@@ -145,10 +164,26 @@
         const base = parts.pop();
         rows.push(fileRow(item, base, parts.join('/')));
       });
-      return { html: rows.join(''), count: matched.length, searching: true };
+      const releaseHits = releaseMatches(query);
+      releaseHits.forEach(function (hit) {
+        rows.push(releaseRow(hit.file, hit.group));
+      });
+      return { html: rows.join(''), count: matched.length + releaseHits.length, searching: true };
     }
 
     const node = nodeAt(cwd) || { dirs: new Map(), files: [] };
+    if (cwd.length === 0) {
+      // 大文件(Releases)和本地文件放在同一张列表里, 置顶显示
+      RELEASE_GROUPS.forEach(function (group) {
+        rows.push(
+          '<tr class="res-group-row"><td colspan="4">' +
+          '<span class="res-group-title">' + esc(group.title) + '</span>' +
+          '<span class="res-group-note">大文件 · GitHub Releases · ' + esc(group.note) + '</span>' +
+          '</td></tr>'
+        );
+        rows.push(releaseRowsHtml(group.files.map(function (file) { return { file: file, group: group }; })));
+      });
+    }
     const dirNames = Array.from(node.dirs.keys()).sort(function (a, b) {
       return a.localeCompare(b, 'zh');
     });
@@ -175,7 +210,10 @@
         rows.push(fileRow(item, item.name, ''));
       });
 
-    return { html: rows.join(''), count: dirNames.length + node.files.length, searching: false };
+    const releaseCount = cwd.length === 0
+      ? RELEASE_GROUPS.reduce(function (n, group) { return n + group.files.length; }, 0)
+      : 0;
+    return { html: rows.join(''), count: dirNames.length + node.files.length + releaseCount, searching: false };
   }
 
   function fileRow(item, displayName, subPath) {
@@ -198,23 +236,61 @@
     return node.dirs.size + node.files.length;
   }
 
+  function releaseRow(file, group) {
+    const url = RELEASE_BASE + encodeURIComponent(file.name);
+    return (
+      '<tr class="res-row">' +
+      '<td><div class="res-name">' + iconHtml(file.name, false) +
+      '<a class="res-name-text res-release-label" href="' + esc(url) + '" target="_blank" rel="noopener" title="' + esc(file.name) + '">' + esc(file.label) + '</a>' +
+      '<span class="res-sub res-sub-desc">' + esc(file.desc) + '</span>' +
+      '</div></td>' +
+      '<td class="res-size">' + fmtSize(file.size) + '</td>' +
+      '<td class="res-time">-</td>' +
+      '<td class="res-act"><a class="res-dl" href="' + esc(url) + '">下载</a></td>' +
+      '</tr>'
+    );
+  }
+
+  function releaseMatches(q) {
+    const out = [];
+    RELEASE_GROUPS.forEach(function (group) {
+      const haystack = (group.title + ' ' + group.note).toLowerCase();
+      group.files.forEach(function (file) {
+        const text = (file.label + ' ' + file.desc + ' ' + file.name).toLowerCase();
+        if (text.indexOf(q) !== -1 || haystack.indexOf(q) !== -1) {
+          out.push({ file: file, group: group });
+        }
+      });
+    });
+    return out;
+  }
+
+  function releaseRowsHtml(matched) {
+    const list = matched || RELEASE_GROUPS.reduce(function (all, group) {
+      group.files.forEach(function (file) { all.push({ file: file, group: group }); });
+      return all;
+    }, []);
+    if (!list.length) return '';
+    return list.map(function (item) {
+      return releaseRow(item.file, item.group);
+    }).join('');
+  }
+
   function render() {
     const app = getApp();
     if (!app) return;
     if (!manifest) {
-      app.innerHTML = '<div class="res-loading">正在读取资源列表…</div>';
+      app.innerHTML = '<div class="res-card"><div class="res-loading">正在读取资源列表…</div></div>';
       return;
     }
 
     const result = rowsHtml();
     let body;
 
-    if (manifest.files.length === 0) {
-      body = '<div class="res-empty">还没有资源。<br>把文件放进仓库的 <code>source/resources/files/</code> 后会自动出现在这里。</div>';
-    } else if (result.count === 0) {
+    if (result.count === 0) {
       body =
         '<div class="res-empty">' +
-        (result.searching ? '没有找到匹配的文件。' : '这个文件夹是空的。') +
+        (result.searching ? '没有找到匹配的文件。' : manifest.files.length ? '这个文件夹是空的。' : '还没有资源。<br>把文件放进仓库的 <code>source/resources/files/</code> 后会自动出现在这里。') +
         '</div>';
     } else {
       body =
@@ -229,6 +305,10 @@
         '</table>';
     }
 
+    const releaseHint = RELEASE_GROUPS.length
+      ? '大文件托管在 <a href="' + esc(RELEASE_PAGE) + '" target="_blank" rel="noopener">GitHub Releases</a>，其余文件放在 <code>source/resources/files/</code> 下，按子文件夹自动分组；提交后自动更新。'
+      : '文件放在 <code>source/resources/files/</code> 下，按子文件夹自动分组；提交后自动更新。';
+
     app.innerHTML =
       '<div class="res-card">' +
       '<div class="res-toolbar">' +
@@ -237,7 +317,7 @@
       '<span class="res-count">' + (result.searching ? result.count + ' 个结果' : result.count + ' 项') + '</span></div>' +
       '</div>' +
       body +
-      '<div class="res-hint">文件放在 <code>source/resources/files/</code> 下，按子文件夹自动分组；提交后自动更新。</div>' +
+      '<div class="res-hint">' + releaseHint + '</div>' +
       '</div>';
 
     const input = document.getElementById('res-search-input');
@@ -288,6 +368,7 @@
       return;
     }
     loading = true;
+    render();
     try {
       const res = await fetch(MANIFEST, { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -296,8 +377,7 @@
       manifest.tree = buildTree(manifest.files);
       render();
     } catch (e) {
-      app.innerHTML =
-        '<div class="res-card"><div class="res-empty">资源清单读取失败，请刷新重试。<br>如果刚添加了文件，等构建完成后再来看看。</div></div>';
+      app.innerHTML = '<div class="res-card"><div class="res-empty">资源清单读取失败，请刷新重试。<br>如果刚添加了文件，等构建完成后再来看看。</div></div>';
     } finally {
       loading = false;
     }
