@@ -318,15 +318,9 @@ if hexo-config('nav_music.enable') == false
           right 0
           top 100px
           .aplayer-info
+            // 手机端不显示歌词(歌词只在电脑端音乐馆显示)
             .aplayer-lrc
-              margin-top 40px
-              height auto
-              max-height 200%
-              min-height 100%
-              mask-image linear-gradient(to bottom, #000, #000, #000, #000, #0000, #0000)
-              p
-                &.aplayer-lrc-current
-                  color #33a673
+              display none
             .aplayer-controller
               width 100%
               bottom 100px

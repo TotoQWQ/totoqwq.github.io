@@ -651,6 +651,34 @@ const anzhiyu = {
     if (!config[configKey]) return defaultValue;
     return config[configKey];
   },
+  // 取当前唯一的音乐播放器实例: 平时在左下角 #nav-music, 进入音乐馆后搬到 #anMusic-page
+  getMusicMeting: function () {
+    return document.querySelector("#nav-music meting-js") || window.__totoMusicMeting || null;
+  },
+  getMusicAplayer: function () {
+    const meting = anzhiyu.getMusicMeting();
+    return meting && meting.aplayer;
+  },
+  // 让 meting-js 元素可以整块搬家而不销毁/重建播放器:
+  // 自定义元素被移出 DOM 时默认会 destroy, 重新插入时 connectedCallback 又会 _init/_parse 生成新的 APlayer。
+  // lock 让 disconnectedCallback 跳过 destroy; 把 _init/_parse 置空, 重新插入时不再新建播放器。
+  keepMusicAlive: function (meting) {
+    if (!meting || !meting.aplayer) return false;
+    meting.lock = true;
+    meting._init = function () {};
+    meting._parse = function () {};
+    window.__totoMusicMeting = meting;
+    return true;
+  },
+  // 把播放器搬回左下角迷你播放器(离开音乐馆页时)
+  dockMusicToNav: function () {
+    const meting = window.__totoMusicMeting;
+    const nav = document.getElementById("nav-music");
+    if (!meting || !nav) return;
+    const list = meting.querySelector(".aplayer-list ol");
+    if (list) list.style.maxHeight = "";
+    if (meting.parentElement !== nav) nav.appendChild(meting);
+  },
   //切换音乐播放状态
   musicToggle: function (changePaly = true) {
     if (!anzhiyu_musicFirst) {
@@ -673,7 +701,10 @@ const anzhiyu = {
       anzhiyu_musicPlaying = true;
       navMusicEl.classList.add("stretch");
     }
-    if (changePaly) document.querySelector("#nav-music meting-js").aplayer.toggle();
+    if (changePaly) {
+      const aplayer = anzhiyu.getMusicAplayer();
+      aplayer && aplayer.toggle();
+    }
     rm && rm.hideRightMenu();
   },
   // 音乐伸缩
@@ -687,13 +718,15 @@ const anzhiyu = {
 
   //音乐上一曲
   musicSkipBack: function () {
-    navMusicEl.querySelector("meting-js").aplayer.skipBack();
+    const aplayer = anzhiyu.getMusicAplayer();
+    aplayer && aplayer.skipBack();
     rm && rm.hideRightMenu();
   },
 
   //音乐下一曲
   musicSkipForward: function () {
-    navMusicEl.querySelector("meting-js").aplayer.skipForward();
+    const aplayer = anzhiyu.getMusicAplayer();
+    aplayer && aplayer.skipForward();
     rm && rm.hideRightMenu();
   },
 
@@ -819,14 +852,20 @@ const anzhiyu = {
   // 音乐节目切换背景
   changeMusicBg: function (isChangeBg = true) {
     const anMusicBg = document.getElementById("an_music_bg");
+    // 播放器全站复用, 在其他页面切歌时页面里没有 an_music_bg, 直接跳过
+    if (!anMusicBg) return;
 
     if (isChangeBg) {
       // player listswitch 会进入此处
       const musiccover = document.querySelector("#anMusic-page .aplayer-pic");
-      anMusicBg.style.backgroundImage = musiccover.style.backgroundImage;
+      if (musiccover) anMusicBg.style.backgroundImage = musiccover.style.backgroundImage;
     } else {
       // 第一次进入，绑定事件，改背景
       let timer = setInterval(() => {
+        if (!document.getElementById("anMusic-page")) {
+          clearInterval(timer);
+          return;
+        }
         const musiccover = document.querySelector("#anMusic-page .aplayer-pic");
         // 确保player加载完成
         if (musiccover) {
@@ -835,37 +874,53 @@ const anzhiyu = {
           anzhiyu.addEventListenerMusic();
           // 确保第一次能够正确替换背景
           anzhiyu.changeMusicBg();
-
-          // 暂停nav的音乐
-          if (
-            document.querySelector("#nav-music meting-js").aplayer &&
-            !document.querySelector("#nav-music meting-js").aplayer.audio.paused
-          ) {
-            anzhiyu.musicToggle();
-          }
         }
       }, 100);
     }
   },
-  // 获取自定义播放列表
+  // 音乐馆与左下角共用同一个播放器: 进入音乐馆时把 #nav-music 里的 meting-js 搬进来(不重建, 播放不中断),
+  // 离开时由 dockMusicToNav 搬回去。
   getCustomPlayList: function () {
-    if (!window.location.pathname.startsWith("/music/")) {
+    const onMusicPage = window.location.pathname.startsWith("/music/");
+    if (!onMusicPage) {
+      // 已经不在音乐馆: 把还在音乐馆页里的播放器还给左下角
+      const docked = window.__totoMusicMeting;
+      if (docked && !docked.closest("#nav-music")) {
+        anzhiyu.dockMusicToNav();
+      }
       return;
     }
-    const urlParams = new URLSearchParams(window.location.search);
-    const savedIndex = Number(localStorage.getItem("musicPlaylistIndex") || 0);
-    const savedPlaylist = MUSIC_PLAYLISTS[savedIndex] || MUSIC_PLAYLISTS[0];
-    const userId = savedPlaylist.id;
-    const userServer = savedPlaylist.server;
     const anMusicPageMeting = document.getElementById("anMusic-page-meting");
-    if (urlParams.get("id") && urlParams.get("server")) {
-      const id = urlParams.get("id");
-      const server = urlParams.get("server");
-      anMusicPageMeting.innerHTML = `<meting-js id="${id}" server=${server} type="playlist" type="playlist" mutex="true" preload="auto" theme="var(--anzhiyu-main)" order="list" list-max-height="calc(100vh - 169px)!important"></meting-js>`;
-    } else {
-      anMusicPageMeting.innerHTML = `<meting-js id="${userId}" server="${userServer}" type="playlist" mutex="true" preload="auto" theme="var(--anzhiyu-main)" order="list" list-max-height="calc(100vh - 169px)!important"></meting-js>`;
+    if (!anMusicPageMeting) return;
+
+    const attach = function (meting) {
+      if (!anzhiyu.keepMusicAlive(meting)) return;
+      if (meting.parentElement !== anMusicPageMeting) {
+        anMusicPageMeting.appendChild(meting);
+      }
+      const list = meting.querySelector(".aplayer-list ol");
+      if (list) list.style.maxHeight = "calc(100vh - 169px)";
+      anzhiyu.changeMusicBg(false);
+    };
+
+    // 已经接管过(从其他页面切过来, 或从音乐馆离开后又回来): 直接复用同一个实例
+    const existing = window.__totoMusicMeting || document.querySelector("#nav-music meting-js");
+    if (existing && existing.aplayer) {
+      attach(existing);
+      return;
     }
-    anzhiyu.changeMusicBg(false);
+    // 首次直接打开 /music/: 等左下角播放器初始化完成
+    let tries = 0;
+    const timer = setInterval(function () {
+      tries += 1;
+      const meting = document.querySelector("#nav-music meting-js") || window.__totoMusicMeting;
+      if (meting && meting.aplayer) {
+        clearInterval(timer);
+        attach(meting);
+      } else if (tries > 150) {
+        clearInterval(timer);
+      }
+    }, 100);
   },
   //隐藏今日推荐
   hideTodayCard: function () {
@@ -886,18 +941,26 @@ const anzhiyu = {
     const anMusicBtnGetSong = anMusicPage.querySelector("#anMusicBtnGetSong");
     const anMusicRefreshBtn = anMusicPage.querySelector("#anMusicRefreshBtn");
     const anMusicSwitchingBtn = anMusicPage.querySelector("#anMusicSwitching");
-    const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
+    const metingAplayer = anzhiyu.getMusicAplayer();
+    if (!metingAplayer) return;
     //初始化音量
     metingAplayer.volume(0.8, true);
-    metingAplayer.on("loadeddata", function () {
-      anzhiyu.changeMusicBg();
-    });
+    // 播放器实例全站复用, 这些挂在实例/容器上的监听只绑一次, 否则每次进入音乐馆都会叠加
+    if (!metingAplayer.__totoLoadedDataBound) {
+      metingAplayer.__totoLoadedDataBound = true;
+      metingAplayer.on("loadeddata", function () {
+        anzhiyu.changeMusicBg();
+      });
+    }
 
-    aplayerIconMenu.addEventListener("click", function () {
-      document.getElementById("menu-mask").style.display = "block";
-      document.getElementById("menu-mask").style.animation = "0.5s ease 0s 1 normal none running to_show";
-      anMusicPage.querySelector(".aplayer.aplayer-withlist .aplayer-list").style.opacity = "1";
-    });
+    if (aplayerIconMenu && !aplayerIconMenu.__totoMenuBound) {
+      aplayerIconMenu.__totoMenuBound = true;
+      aplayerIconMenu.addEventListener("click", function () {
+        document.getElementById("menu-mask").style.display = "block";
+        document.getElementById("menu-mask").style.animation = "0.5s ease 0s 1 normal none running to_show";
+        anMusicPage.querySelector(".aplayer.aplayer-withlist .aplayer-list").style.opacity = "1";
+      });
+    }
 
     function anMusicPageMenuAask() {
       if (window.location.pathname != "/music/") {
@@ -933,38 +996,40 @@ const anzhiyu = {
     }
 
     // 监听键盘事件
-    //空格控制音乐
-    document.addEventListener("keydown", function (event) {
-      //暂停开启音乐
-      if (event.code === "Space") {
-        event.preventDefault();
-        metingAplayer.toggle();
-      }
-      //切换下一曲
-      if (event.keyCode === 39) {
-        event.preventDefault();
-        metingAplayer.skipForward();
-      }
-      //切换上一曲
-      if (event.keyCode === 37) {
-        event.preventDefault();
-        metingAplayer.skipBack();
-      }
-      //增加音量
-      if (event.keyCode === 38) {
-        if (musicVolume <= 1) {
-          musicVolume += 0.1;
-          metingAplayer.volume(musicVolume, true);
+    //空格控制音乐 (只绑一次, 且只在音乐馆页生效, 避免在其他页面吞掉空格滚动/方向键)
+    if (!window.__totoMusicKeyBound) {
+      window.__totoMusicKeyBound = true;
+      document.addEventListener("keydown", function (event) {
+        if (!document.getElementById("anMusic-page")) return;
+        const aplayer = anzhiyu.getMusicAplayer();
+        if (!aplayer) return;
+        //暂停开启音乐
+        if (event.code === "Space") {
+          event.preventDefault();
+          aplayer.toggle();
         }
-      }
-      //减小音量
-      if (event.keyCode === 40) {
-        if (musicVolume >= 0) {
-          musicVolume += -0.1;
-          metingAplayer.volume(musicVolume, true);
+        //切换下一曲
+        if (event.keyCode === 39) {
+          event.preventDefault();
+          aplayer.skipForward();
         }
-      }
-    });
+        //切换上一曲
+        if (event.keyCode === 37) {
+          event.preventDefault();
+          aplayer.skipBack();
+        }
+        //增加音量
+        if (event.keyCode === 38) {
+          const v = Math.min(1, aplayer.audio.volume + 0.1);
+          aplayer.volume(v, true);
+        }
+        //减小音量
+        if (event.keyCode === 40) {
+          const v = Math.max(0, aplayer.audio.volume - 0.1);
+          aplayer.volume(v, true);
+        }
+      });
+    }
   },
   // 切换歌单(循环切换 MUSIC_PLAYLISTS, 直接替换当前播放器列表, 保留播放器实例与快捷键绑定)
   changeMusicList: async function () {
@@ -1470,3 +1535,10 @@ const anzhiyuPopupManager = {
     }, duration);
   },
 };
+
+// 离开音乐馆前把播放器搬回左下角, 避免 pjax 替换 #body-wrap 时播放器被一起拆下
+document.addEventListener("pjax:send", function () {
+  if (window.location.pathname.startsWith("/music/") && window.__totoMusicMeting) {
+    anzhiyu.dockMusicToNav();
+  }
+});
