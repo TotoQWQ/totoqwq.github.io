@@ -243,26 +243,14 @@
   text-decoration: underline;
 }
 
-/* 大文件(GitHub Releases)分组标题行, 与本地文件共处同一张列表 */
-.res-group-row td {
-  padding: 8px 16px;
-  background: rgba(128, 128, 128, 0.06);
-  border-bottom: var(--style-border-always);
-  white-space: normal;
-}
-
-.res-group-title {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--anzhiyu-fontcolor);
-}
-
-.res-group-note {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.74rem;
-  line-height: 1.6;
+/* 大文件文件夹(GitHub Releases)内的说明与行排版 */
+.res-note {
+  padding: 9px 16px;
+  font-size: 0.78rem;
+  line-height: 1.7;
   color: var(--anzhiyu-secondtext);
+  border-bottom: var(--style-border-always);
+  background: rgba(128, 128, 128, 0.04);
 }
 
 .res-release-label {

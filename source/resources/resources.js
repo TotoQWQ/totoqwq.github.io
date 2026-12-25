@@ -125,7 +125,10 @@
         if (!node.dirs.has(dir)) node.dirs.set(dir, { dirs: new Map(), files: [] });
         node = node.dirs.get(dir);
       });
-      node.files.push({ name: fileName, path: item.path, size: item.size, mtime: item.mtime });
+      node.files.push({
+        name: fileName, path: item.path, size: item.size, mtime: item.mtime,
+        releaseUrl: item.releaseUrl, label: item.label, desc: item.desc
+      });
     });
     return root;
   }
@@ -154,7 +157,8 @@
 
     if (searching) {
       const matched = manifest.files.filter(function (item) {
-        return item.path.toLowerCase().indexOf(query) !== -1;
+        const haystack = item.path + ' ' + (item.label || '') + ' ' + (item.desc || '');
+        return haystack.toLowerCase().indexOf(query) !== -1;
       });
       matched.sort(function (a, b) {
         return a.path.localeCompare(b.path, 'zh');
@@ -162,28 +166,12 @@
       matched.forEach(function (item) {
         const parts = item.path.split('/');
         const base = parts.pop();
-        rows.push(fileRow(item, base, parts.join('/')));
+        rows.push(fileRow(item, item.label || base, item.releaseUrl ? item.desc || '' : parts.join('/')));
       });
-      const releaseHits = releaseMatches(query);
-      releaseHits.forEach(function (hit) {
-        rows.push(releaseRow(hit.file, hit.group));
-      });
-      return { html: rows.join(''), count: matched.length + releaseHits.length, searching: true };
+      return { html: rows.join(''), count: matched.length, searching: true };
     }
 
     const node = nodeAt(cwd) || { dirs: new Map(), files: [] };
-    if (cwd.length === 0) {
-      // 大文件(Releases)和本地文件放在同一张列表里, 置顶显示
-      RELEASE_GROUPS.forEach(function (group) {
-        rows.push(
-          '<tr class="res-group-row"><td colspan="4">' +
-          '<span class="res-group-title">' + esc(group.title) + '</span>' +
-          '<span class="res-group-note">大文件 · GitHub Releases · ' + esc(group.note) + '</span>' +
-          '</td></tr>'
-        );
-        rows.push(releaseRowsHtml(group.files.map(function (file) { return { file: file, group: group }; })));
-      });
-    }
     const dirNames = Array.from(node.dirs.keys()).sort(function (a, b) {
       return a.localeCompare(b, 'zh');
     });
@@ -210,24 +198,25 @@
         rows.push(fileRow(item, item.name, ''));
       });
 
-    const releaseCount = cwd.length === 0
-      ? RELEASE_GROUPS.reduce(function (n, group) { return n + group.files.length; }, 0)
-      : 0;
-    return { html: rows.join(''), count: dirNames.length + node.files.length + releaseCount, searching: false };
+    const total = dirNames.length + node.files.length;
+    return { html: rows.join(''), count: total, searching: false };
   }
 
   function fileRow(item, displayName, subPath) {
-    const url = fileUrl(item.path);
+    const isRelease = !!item.releaseUrl;
+    const url = isRelease ? item.releaseUrl : fileUrl(item.path);
     const fileName = item.name || (item.path ? item.path.split('/').pop() : '');
+    const label = isRelease ? item.label || fileName : displayName;
+    const sub = isRelease ? subPath || item.desc || '' : subPath;
     return (
       '<tr class="res-row">' +
       '<td><div class="res-name">' + iconHtml(fileName, false) +
-      '<a class="res-name-text" href="' + esc(url) + '" target="_blank" rel="noopener" title="' + esc(item.path) + '">' + esc(displayName) + '</a>' +
-      (subPath ? '<span class="res-sub">' + esc(subPath) + '</span>' : '') +
+      '<a class="res-name-text' + (isRelease ? ' res-release-label' : '') + '" href="' + esc(url) + '" target="_blank" rel="noopener" title="' + esc(isRelease ? fileName : item.path) + '">' + esc(label) + '</a>' +
+      (sub ? '<span class="res-sub' + (isRelease ? ' res-sub-desc' : '') + '">' + esc(sub) + '</span>' : '') +
       '</div></td>' +
       '<td class="res-size">' + fmtSize(item.size) + '</td>' +
       '<td class="res-time">' + fmtTime(item.mtime) + '</td>' +
-      '<td class="res-act"><a class="res-dl" href="' + esc(url) + '" download>下载</a></td>' +
+      '<td class="res-act"><a class="res-dl" href="' + esc(url) + '"' + (isRelease ? '' : ' download') + '>下载</a></td>' +
       '</tr>'
     );
   }
@@ -236,44 +225,29 @@
     return node.dirs.size + node.files.length;
   }
 
-  function releaseRow(file, group) {
-    const url = RELEASE_BASE + encodeURIComponent(file.name);
-    return (
-      '<tr class="res-row">' +
-      '<td><div class="res-name">' + iconHtml(file.name, false) +
-      '<a class="res-name-text res-release-label" href="' + esc(url) + '" target="_blank" rel="noopener" title="' + esc(file.name) + '">' + esc(file.label) + '</a>' +
-      '<span class="res-sub res-sub-desc">' + esc(file.desc) + '</span>' +
-      '</div></td>' +
-      '<td class="res-size">' + fmtSize(file.size) + '</td>' +
-      '<td class="res-time">-</td>' +
-      '<td class="res-act"><a class="res-dl" href="' + esc(url) + '">下载</a></td>' +
-      '</tr>'
-    );
-  }
-
-  function releaseMatches(q) {
-    const out = [];
+  // 大文件(Releases)以虚拟文件夹的形式挂进资源树, 与本地文件共用浏览/面包屑/搜索
+  function releaseFiles() {
+    const list = [];
     RELEASE_GROUPS.forEach(function (group) {
-      const haystack = (group.title + ' ' + group.note).toLowerCase();
       group.files.forEach(function (file) {
-        const text = (file.label + ' ' + file.desc + ' ' + file.name).toLowerCase();
-        if (text.indexOf(q) !== -1 || haystack.indexOf(q) !== -1) {
-          out.push({ file: file, group: group });
-        }
+        list.push({
+          path: group.title + '/' + file.name,
+          name: file.name,
+          size: file.size,
+          mtime: null,
+          releaseUrl: RELEASE_BASE + encodeURIComponent(file.name),
+          label: file.label,
+          desc: file.desc
+        });
       });
     });
-    return out;
+    return list;
   }
 
-  function releaseRowsHtml(matched) {
-    const list = matched || RELEASE_GROUPS.reduce(function (all, group) {
-      group.files.forEach(function (file) { all.push({ file: file, group: group }); });
-      return all;
-    }, []);
-    if (!list.length) return '';
-    return list.map(function (item) {
-      return releaseRow(item.file, item.group);
-    }).join('');
+  function currentReleaseNote() {
+    if (cwd.length !== 1) return '';
+    const folder = RELEASE_GROUPS.find(function (group) { return group.title === cwd[0]; });
+    return folder ? folder.note : '';
   }
 
   function render() {
@@ -309,6 +283,8 @@
       ? '大文件托管在 <a href="' + esc(RELEASE_PAGE) + '" target="_blank" rel="noopener">GitHub Releases</a>，其余文件放在 <code>source/resources/files/</code> 下，按子文件夹自动分组；提交后自动更新。'
       : '文件放在 <code>source/resources/files/</code> 下，按子文件夹自动分组；提交后自动更新。';
 
+    const note = currentReleaseNote();
+
     app.innerHTML =
       '<div class="res-card">' +
       '<div class="res-toolbar">' +
@@ -316,6 +292,7 @@
       '<div class="res-search"><input id="res-search-input" type="search" placeholder="搜索全部资源…" value="' + esc(query) + '">' +
       '<span class="res-count">' + (result.searching ? result.count + ' 个结果' : result.count + ' 项') + '</span></div>' +
       '</div>' +
+      (note ? '<div class="res-note">' + esc(note) + '</div>' : '') +
       body +
       '<div class="res-hint">' + releaseHint + '</div>' +
       '</div>';
@@ -373,7 +350,7 @@
       const res = await fetch(MANIFEST, { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
-      manifest = { files: data.files || [], tree: null };
+      manifest = { files: (data.files || []).concat(releaseFiles()), tree: null };
       manifest.tree = buildTree(manifest.files);
       render();
     } catch (e) {
